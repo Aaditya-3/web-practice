@@ -2,9 +2,14 @@ from fastapi import FastAPI
 from fastapi import HTTPException, Request
 from typing import Any
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 app = FastAPI()
 
-#test problem 1:
+#test problem 01:
+
+@app.get("/")
+def home():
+    return{"message":"this was created by aaditya"}
 
 @app.get("/ping" , status_code = 200) #we use to depict fixed status code
 def check_ping():
@@ -17,7 +22,7 @@ def greet_name(name : str): #same variable name as in the path we call name as p
 #query parameter is the value that we pass in the url after ?
 @app.get("/add" , status_code = 200)
 def add(a : int | float, b : int | float):
-    if type(a) not in (int , float) or type(b) not in (int , float):
+    if type(a) not in (int , float) or type(b) not in (int , float): #by default handled by fastapi if datatypes are mentioned
         raise HTTPException(
             status_code = 422,
             detail = "invalid input,correct format is int/float , int/float"
@@ -48,3 +53,5 @@ def check_health():
 #         status_code = 404,
 #         content = {"error" : "route not found"}
 #     )
+
+#test problem - 02:
