@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 from fastapi import HTTPException, Request
-from typing import Any
+from typing import Any, Annotated
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel , EmailStr , Field , field_validator , model_validator
 app = FastAPI()
 
 #test problem 01:
@@ -55,3 +55,31 @@ def check_health():
 #     )
 
 #test problem - 02:
+
+class request(BaseModel):
+    email : EmailStr = Annotated[EmailStr , Field(title = 'email')]
+    age : int = Annotated[int , Field(title = 'age')]
+    password : str = Annotated[str , Field(min_length = 8 , title = 'password' , description = 'set password with at least 8 characters')]
+    confirm_password : str = Annotated[str , Field(min_length = 8 , title = 'confirm password' , description = 'this must match with your password')]
+
+    @field_validator('age')
+    @classmethod
+    def validate_age(cls , age):
+        if age < 18:
+            raise ValueError("age must be >= 18")
+        return age
+
+    @model_validator(mode = 'after')
+    def validate_confirm_password(cls , model):
+        if(model.confirm_password != model.password):
+            raise ValueError("this string must match with password")
+        return model
+
+
+@app.post("/register" , status_code = 201)
+def register(req : request):
+    return{
+        'message' : 'registration successful',
+        'age' : req.age,
+        'email': req.email,
+    }
