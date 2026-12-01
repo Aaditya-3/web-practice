@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi import HTTPException, Request
-from typing import Any, Annotated
+from typing import Any, Annotated , Optional , List
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel , EmailStr , Field , field_validator , model_validator
 app = FastAPI()
@@ -57,10 +57,10 @@ def check_health():
 #test problem - 02:
 
 class request(BaseModel):
-    email : EmailStr = Annotated[EmailStr , Field(title = 'email')]
-    age : int = Annotated[int , Field(title = 'age')]
-    password : str = Annotated[str , Field(min_length = 8 , title = 'password' , description = 'set password with at least 8 characters')]
-    confirm_password : str = Annotated[str , Field(min_length = 8 , title = 'confirm password' , description = 'this must match with your password')]
+    email : Annotated[EmailStr , Field(title = 'email')]
+    age :  Annotated[int , Field(title = 'age')]
+    password :  Annotated[str , Field(min_length = 8 , title = 'password' , description = 'set password with at least 8 characters')]
+    confirm_password : Annotated[str , Field(min_length = 8 , title = 'confirm password' , description = 'this must match with your password')]
 
     @field_validator('age')
     @classmethod
@@ -75,11 +75,45 @@ class request(BaseModel):
             raise ValueError("this string must match with password")
         return model
 
+class product(BaseModel):
+    name : Annotated[str , Field(min_length = 1)]
+    price : Annotated[float , "enter ur price"]
+    tags: list[str] = Field(default_factory=list) #set list as defualt
+
+    @field_validator('price')
+    @classmethod
+    def validate_price(cls , value):
+        if value <= 0:
+            raise ValueError("price must be > 0")
+        return value
+
+    
 
 @app.post("/register" , status_code = 201)
 def register(req : request):
     return{
-        'message' : 'registration successful',
-        'age' : req.age,
         'email': req.email,
+        'age' : req.age
+    }
+
+@app.post("/products", status_code=201)
+def products(prod : product):
+    return{
+        'name' : prod.name,
+        'price' : prod.price,
+        'tags' : prod.tags
+    }
+
+# def search(
+#     q: str = Query(min_length=1),
+#     limit: int = Query(default=10, ge=1, le=50),
+# ):
+#query is used for qyery parameters inside the function
+@app.get("/search")
+def search(q : str , limit : int = 10):
+    if len(q) < 1 or limit > 50 or limit < 1:
+        raise HTTPException(status_code= 422 , detail = "length of string must be greater than 0 and limit must be between 1 and 50 inclusive")
+    return{
+        'q':q,
+        'limit' : limit
     }
