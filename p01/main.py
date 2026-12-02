@@ -1,7 +1,9 @@
 from fastapi import FastAPI
-from fastapi import HTTPException, Request
+from fastapi import HTTPException, Request , Query
 from typing import Any, Annotated , Optional , List
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel , EmailStr , Field , field_validator , model_validator
 app = FastAPI()
 
@@ -103,17 +105,30 @@ def products(prod : product):
         'price' : prod.price,
         'tags' : prod.tags
     }
-
-# def search(
-#     q: str = Query(min_length=1),
-#     limit: int = Query(default=10, ge=1, le=50),
-# ):
-#query is used for qyery parameters inside the function
 @app.get("/search")
-def search(q : str , limit : int = 10):
-    if len(q) < 1 or limit > 50 or limit < 1:
-        raise HTTPException(status_code= 422 , detail = "length of string must be greater than 0 and limit must be between 1 and 50 inclusive")
+def search(q: str = Query(min_length=1), limit: int = Query(default=10, ge=1, le=50),):
     return{
         'q':q,
         'limit' : limit
     }
+
+@app.exception_handler(RequestValidationError)
+def check_request(req : Request , exc : RequestValidationError):
+    errors = jsonable_encoder(exc.errors())
+    #convert python objects to JSON compatible data types
+    for error in errors:
+        if error["type"] == "json_invalid":
+            return JSONResponse(
+                status_code = 400,
+                content = {
+                   "error":"invalid json format",
+                   "details":errors
+                }
+            )
+    return JSONResponse(
+        status_code=422,
+        content = {
+           "error":"request validation failed",
+           "details":errors
+        }
+    )
