@@ -1,8 +1,8 @@
 | # | Level | Folder | Problem | Endpoints / Deliverable | FastAPI & Pytest Focus | Est. Time | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | L1: Basics | `p01/` | Core routing & param parsing | `GET /ping`, `/hello/{name}`, `/add`, `/square/{n}`, `POST /echo`, `GET /health`, JSON `404` | Path/query types, `httpx.AsyncClient`, parametrized tests | 1 hr | Not started |
-| 2 | L1: Basics | `p01/` | Schema & query validation | `POST /register` (201), `POST /products` (201), `GET /search` (200) | Pydantic v2 `Field`, `EmailStr`, `@model_validator`, `Query` bounds | 1–1.5 hrs | Not started |
-| 3 | L1: Basics | `p01/` | Error envelope & malformed JSON | Global `RequestValidationError` handler returning `{"error", "details"}` | `400` on `json_invalid` vs `422` on schema errors; raw broken JSON test | 1–1.5 hrs | Not started |
+| 1 | L1: Basics | `p01/` | Core routing & param parsing | `GET /ping`, `/hello/{name}`, `/add`, `/square/{n}`, `POST /echo`, `GET /health`, JSON `404` | Path/query types, `httpx.AsyncClient`, parametrized tests | 1 hr | Completed |
+| 2 | L1: Basics | `p01/` | Schema & query validation | `POST /register` (201), `POST /products` (201), `GET /search` (200) | Pydantic v2 `Field`, `EmailStr`, `@model_validator`, `Query` bounds | 1–1.5 hrs | Completed |
+| 3 | L1: Basics | `p01/` | Error envelope & malformed JSON | Global `RequestValidationError` handler returning `{"error", "details"}` | `400` on `json_invalid` vs `422` on schema errors; raw broken JSON test | 1–1.5 hrs | Completed |
 | 4 | L2: CRUD | `p02/` | Todos full CRUD + partial updates | `POST/GET /todos`, `GET/PUT/PATCH/DELETE /todos/{id}`, `404` on missing ID | Separate Create/Update/Patch schemas, `model_dump(exclude_unset=True)` | 1.5–2 hrs | Not started |
 | 5 | L2: CRUD | `p02/` | Filtering & sorting | `GET /todos?completed=&sort=&order=` | `Literal` query validation, `422` on invalid sort keys | 0.5–1 hr | Not started |
 | 6 | L3: Database | `main_api/` | SQLite + SQLAlchemy + test DB | Rebuild Todos with SQLAlchemy 2.0 & Alembic migrations | `Depends(get_db)`, `app.dependency_overrides` with per-test DB reset | 2.5–3 hrs | Not started |
